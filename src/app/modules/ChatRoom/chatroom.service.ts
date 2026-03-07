@@ -77,7 +77,7 @@ const getChatRoomList = async (authId: string) => {
               $expr: { $eq: ['$chatRoom', '$$chatRoom'] },
             },
           },
-          { $sort: { createdAt: -1 } },
+          { $sort: { createdAt: 1 } },
           { $limit: 1 },
         ],
         as: 'latestMessage',
