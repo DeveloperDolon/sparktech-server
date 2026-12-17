@@ -2,8 +2,12 @@
   "name": "pxlhut-backend",
   "version": "1.0.0",
   "main": "./dist/server.js",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "build": "tsc",
+    "vercel-build": "tsc",
     "start:prod": "node ./dist/server.js",
     "start:dev": "ts-node-dev --respawn --transpile-only ./src/server.ts",
     "lint": "eslint src/**/*.ts",

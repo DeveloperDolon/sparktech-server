@@ -29,7 +29,11 @@ export default {
       86400,
   ),
   cors_origins: parseCorsOrigins(),
-  upload_dir: process.env.UPLOAD_DIR || path.join(process.cwd(), 'storage'),
+  upload_dir:
+    process.env.UPLOAD_DIR ||
+    (process.env.VERCEL
+      ? '/tmp/storage'
+      : path.join(process.cwd(), 'storage')),
   max_file_size_bytes: Number(process.env.MAX_FILE_SIZE_MB || 25) * 1024 * 1024,
   stun_urls: (process.env.STUN_URLS || 'stun:stun.l.google.com:19302,stun:stun1.l.google.com:19302')
     .split(',')
