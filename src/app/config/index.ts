@@ -1,18 +1,43 @@
 import dotenv from 'dotenv';
 import path from 'path';
 
-dotenv.config({ path: path.join((process.cwd(), '.env')) });
+dotenv.config({ path: path.join(process.cwd(), '.env') });
+
+const parseCorsOrigins = () => {
+  const raw = process.env.CORS_ORIGINS || 'http://localhost:3000,http://127.0.0.1:3000,http://192.168.218.242:3000';
+  return raw
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+};
 
 export default {
   NODE_ENV: process.env.NODE_ENV || 'development',
   database_url: process.env.MONGODB_URI,
-  port: process.env.PORT || 3000,
-  bcrypt_solid_rounds: process.env.BCRYPT_SALT_ROUNDS,
-  jwt_secret: process.env.JWT_ACCESS_SECRET,
-  jwt_refresh_secret: process.env.JWT_REFRESH_SECRET,
-  jwt_refresh_token_expires_time:
-    process.env.JWT_REFRESH_TOKEN_REXPIRATION_TIME,
-  jwt_access_token_expires_time: process.env.JWT_ACCESS_TOKEN_REXPIRATION_TIME,
+  port: Number(process.env.PORT || 3005),
+  bcrypt_solid_rounds: Number(process.env.BCRYPT_SALT_ROUNDS || 12),
+  jwt_secret: process.env.JWT_ACCESS_SECRET || 'dev-access-secret-change-me',
+  jwt_refresh_secret: process.env.JWT_REFRESH_SECRET || 'dev-refresh-secret-change-me',
+  jwt_refresh_token_expires_time: Number(
+    process.env.JWT_REFRESH_TOKEN_EXPIRATION_TIME ||
+      process.env.JWT_REFRESH_TOKEN_REXPIRATION_TIME ||
+      604800,
+  ),
+  jwt_access_token_expires_time: Number(
+    process.env.JWT_ACCESS_TOKEN_EXPIRATION_TIME ||
+      process.env.JWT_ACCESS_TOKEN_REXPIRATION_TIME ||
+      86400,
+  ),
+  cors_origins: parseCorsOrigins(),
+  upload_dir: process.env.UPLOAD_DIR || path.join(process.cwd(), 'storage'),
+  max_file_size_bytes: Number(process.env.MAX_FILE_SIZE_MB || 25) * 1024 * 1024,
+  stun_urls: (process.env.STUN_URLS || 'stun:stun.l.google.com:19302,stun:stun1.l.google.com:19302')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean),
+  turn_url: process.env.TURN_URL || '',
+  turn_username: process.env.TURN_USERNAME || '',
+  turn_credential: process.env.TURN_CREDENTIAL || '',
   strip_publishable_key: process.env.STRIP_PUBLISHABLE_KEY,
-  strip_secret_key: process.env.STRIP_SECRET_KEY
+  strip_secret_key: process.env.STRIP_SECRET_KEY,
 };

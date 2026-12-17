@@ -6,15 +6,15 @@ import config from '../config';
 const JWTStrategy = passportJWT.Strategy;
 const secret = config.jwt_secret || 'secret';
 
-const tokenExtractor = (req: Request) => {
-  let jwt = null;
+export const tokenExtractor = (req: Request) => {
+  let jwt: string | null = null;
 
   if (req && req.headers && req.headers.authorization) {
     const authHeader = req.headers.authorization;
     if (authHeader.startsWith('Bearer ')) {
-      jwt = authHeader.substring(7);
+      jwt = authHeader.substring(7).trim();
     } else {
-      jwt = authHeader;
+      jwt = authHeader.trim();
     }
   }
 
@@ -33,11 +33,13 @@ passport.use(
       secretOrKey: secret,
     },
     (jwtPayload, done) => {
-      const { expiration } = jwtPayload;
-      if (Date.now() > expiration) {
-        done('Unauthorized.', false);
+      if (!jwtPayload || !jwtPayload.userId) {
+        return done(null, false);
       }
-      done(null, jwtPayload);
+      if (jwtPayload.exp && Date.now() >= jwtPayload.exp * 1000) {
+        return done(null, false);
+      }
+      return done(null, jwtPayload);
     },
   ),
 );

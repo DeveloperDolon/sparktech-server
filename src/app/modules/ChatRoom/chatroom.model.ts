@@ -8,6 +8,7 @@ const chatRoomSchema = new Schema<TChatRoom>(
       type: String,
       unique: true,
       default: () => uuidv4(),
+      index: true,
     },
     name: {
       type: String,
@@ -17,6 +18,13 @@ const chatRoomSchema = new Schema<TChatRoom>(
       type: [String],
       ref: 'User',
       required: true,
+      index: true,
+    },
+    participantKey: {
+      type: String,
+      unique: true,
+      sparse: true,
+      index: true,
     },
     messages: [
       {
@@ -27,6 +35,19 @@ const chatRoomSchema = new Schema<TChatRoom>(
     isGroup: {
       type: Boolean,
       default: false,
+    },
+    lastMessage: {
+      type: String,
+      default: null,
+    },
+    lastMessageAt: {
+      type: Date,
+      default: Date.now,
+      index: true,
+    },
+    pinnedMessages: {
+      type: [String],
+      default: [],
     },
   },
   {

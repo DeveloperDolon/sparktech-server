@@ -1,25 +1,15 @@
 import express from 'express';
+import auth from '../../middleware/auth';
 import { ChatRoomController } from './chatroom.controller';
-import passport from 'passport';
 
 const router = express.Router();
 
-router.post(
-  '/create',
-  passport.authenticate('jwt', { session: false }),
-  ChatRoomController.createChatRoom,
-);
+router.post('/create', auth(), ChatRoomController.createChatRoom);
 
-router.get(
-  '/list',
-  passport.authenticate('jwt', { session: false }),
-  ChatRoomController.chatRoomList,
-);
+router.get('/list', auth(), ChatRoomController.chatRoomList);
 
-router.get(
-  '/:chatRoomId',
-  passport.authenticate('jwt', { session: false }),
-  ChatRoomController.singleChatRoom,
-);
+router.get('/:chatRoomId/media', auth(), ChatRoomController.chatRoomMedia);
+
+router.get('/:chatRoomId', auth(), ChatRoomController.singleChatRoom);
 
 export const ChatRoomRoutes = router;

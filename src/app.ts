@@ -5,30 +5,33 @@ import globalErrorHandler from './app/middleware/globalErrorHandler';
 import notFound from './app/middleware/notFound';
 import passport from 'passport';
 import './app/utiils/passport';
-// import router from './app/routes';
 import { rateLimit } from 'express-rate-limit';
 import router from './app/routes';
+import config from './app/config';
 
 const app: Application = express();
 
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 100,
+  limit: 1000,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
 });
 
-app.use(express.json());
+app.use(express.json({ limit: '5mb' }));
 app.use(cookieParser());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.urlencoded({ extended: true, limit: '5mb' }));
 app.use(passport.initialize());
 
 app.use(
   cors({
-    origin: [
-      'http://localhost:3000',
-      'http://192.168.218.242:3000',
-    ],
+    origin: (origin, callback) => {
+      if (!origin || config.cors_origins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error('Not allowed by CORS'));
+      }
+    },
     credentials: true,
     exposedHeaders: ['set-cookie'],
   }),
@@ -36,14 +39,25 @@ app.use(
 
 app.use(limiter);
 
-app.get('/', (req: Request, res: Response) => {
-  res.send('Hello world from sparktech backend!');
+app.get('/', (_req: Request, res: Response) => {
+  res.json({
+    success: true,
+    message: 'ChatFlow API Server is running',
+  });
+});
+
+app.get('/health', (_req: Request, res: Response) => {
+  res.json({
+    success: true,
+    status: 'ok',
+    timestamp: new Date().toISOString(),
+  });
 });
 
 app.get(
   '/protected',
   passport.authenticate('jwt', { session: false }),
-  (req, res) => {
+  (_req, res) => {
     res.json({
       message: 'welcome to the protected route!',
     });

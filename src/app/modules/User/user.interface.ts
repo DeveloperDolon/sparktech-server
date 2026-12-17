@@ -1,12 +1,34 @@
 import { Model } from 'mongoose';
 
+export type TAvailabilityStatus = 'online' | 'away' | 'busy' | 'offline';
+
+export interface TNotificationPreferences {
+  soundEnabled: boolean;
+  browserNotifications: boolean;
+  messagePreview: boolean;
+}
+
 export interface TUser {
   id?: string;
   name: string;
+  username?: string;
   email: string;
   password: string;
-  status?: 'online' | 'offline' | 'away' | 'busy';
+  avatar?: string;
+  bio?: string;
+  customStatus?: string;
+  availability?: TAvailabilityStatus;
+  status?: TAvailabilityStatus;
+  isOnline?: boolean;
   lastActive: Date;
+  lastSeen?: Date;
+  notificationPreferences?: TNotificationPreferences;
+  resetOtpHash?: string | null;
+  resetOtpExpiresAt?: Date | null;
+  resetTokenHash?: string | null;
+  resetTokenExpiresAt?: Date | null;
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 
 export type TLoginUser = {
