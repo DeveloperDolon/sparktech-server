@@ -134,7 +134,7 @@ const sendMessage = async (params: {
     }
   }
 
-  const receiverOnline = isUserConnected(resolvedReceiverId);
+  const receiverOnline = await isUserConnected(resolvedReceiverId);
   const now = new Date();
 
   const newMessage = await Message.create({

@@ -1,7 +1,7 @@
 import './polyfills';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
-import express, { Application, Request, Response } from 'express';
+import express, { Application, NextFunction, Request, Response } from 'express';
 import globalErrorHandler from './app/middleware/globalErrorHandler';
 import notFound from './app/middleware/notFound';
 import passport from 'passport';
@@ -9,8 +9,15 @@ import './app/utiils/passport';
 import { rateLimit } from 'express-rate-limit';
 import router from './app/routes';
 import config from './app/config';
+import { connectDB } from './app/DB/connect';
 
 const app: Application = express();
+
+export const isOriginAllowed = (origin?: string): boolean => {
+  if (!origin) return true;
+  const normalized = origin.trim().replace(/\/+$/, '');
+  return config.cors_origins.includes(normalized);
+};
 
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -27,10 +34,11 @@ app.use(passport.initialize());
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || config.cors_origins.includes(origin)) {
+      if (isOriginAllowed(origin)) {
         callback(null, true);
       } else {
-        callback(new Error('Not allowed by CORS'));
+        console.warn(`[CORS] Rejected HTTP origin: ${origin}`);
+        callback(new Error(`Origin ${origin} not allowed by CORS`));
       }
     },
     credentials: true,
@@ -39,6 +47,17 @@ app.use(
 );
 
 app.use(limiter);
+
+// Ensure MongoDB connection is established before any Express route runs
+// (essential when httpServer is exported directly to Vercel Fluid Compute)
+app.use(async (_req: Request, _res: Response, next: NextFunction) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
 
 app.get('/', (_req: Request, res: Response) => {
   res.json({

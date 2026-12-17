@@ -90,14 +90,15 @@ const createCallSummaryMessage = async (call: {
     summary = `${label} failed`;
   }
 
+  const calleeOnline = await isUserConnected(call.calleeId);
   const msg = await Message.create({
     chatRoom: call.chatRoomId,
     sender: call.callerId,
     receiverId: call.calleeId,
     content: summary,
     messageType: 'call',
-    status: isUserConnected(call.calleeId) ? 'delivered' : 'sent',
-    deliveredAt: isUserConnected(call.calleeId) ? new Date() : null,
+    status: calleeOnline ? 'delivered' : 'sent',
+    deliveredAt: calleeOnline ? new Date() : null,
     isSeen: false,
   });
 
@@ -171,7 +172,7 @@ const initiateCall = async (params: {
     );
   }
 
-  const calleeOnline = isUserConnected(calleeId);
+  const calleeOnline = await isUserConnected(calleeId);
   const call = await Call.create({
     chatRoomId: room.id,
     callerId,

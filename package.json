@@ -7,7 +7,7 @@
   },
   "scripts": {
     "build": "tsc",
-    "vercel-build": "tsc",
+    "vercel-build": "tsc && node -e \"const fs=require('fs');fs.mkdirSync('vercel-empty',{recursive:true});fs.writeFileSync('vercel-empty/.keep','ok');\"",
     "start:prod": "node ./dist/server.js",
     "start:dev": "ts-node-dev --respawn --transpile-only ./src/server.ts",
     "lint": "eslint src/**/*.ts",
@@ -19,6 +19,7 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
+    "@socket.io/redis-adapter": "^8.3.0",
     "@types/uuid": "^10.0.0",
     "bcrypt": "^5.1.1",
     "cookie-parser": "^1.4.7",
@@ -32,6 +33,7 @@
     "multer": "^2.5.0",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
+    "redis": "^6.4.0",
     "socket.io": "^4.8.1",
     "strip": "^3.0.0",
     "stripe": "^18.0.0",

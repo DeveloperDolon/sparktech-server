@@ -261,7 +261,8 @@ const offline = catchAsync(async (req, res) => {
 
 const onlineUsers = catchAsync(async (req, res) => {
   const authId = (req?.user as { userId: string })?.userId;
-  const userIds = getOnlineUserIds().filter((id) => id !== authId);
+  const allOnline = await getOnlineUserIds();
+  const userIds = allOnline.filter((id) => id !== authId);
   const result = await UserService.getOnlineUsers(userIds);
 
   return sendResponse(res, {

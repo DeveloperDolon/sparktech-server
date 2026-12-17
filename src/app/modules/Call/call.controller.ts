@@ -16,6 +16,11 @@ const registerCallSocketHandlers = (socket: Socket) => {
       ack?: (res: { success: boolean; data?: unknown; error?: string }) => void,
     ) => {
       try {
+        console.log('[Call Signaling] call:initiate', {
+          callerId: authId,
+          calleeId: data.calleeId,
+          callType: data.callType || 'audio',
+        });
         const result = await CallService.initiateCall({
           callerId: authId,
           calleeId: data.calleeId,
@@ -28,6 +33,10 @@ const registerCallSocketHandlers = (socket: Socket) => {
       } catch (err) {
         const message =
           err instanceof Error ? err.message : 'Failed to initiate call';
+        console.warn('[Call Signaling] call:initiate failed', {
+          callerId: authId,
+          error: message,
+        });
         if (typeof ack === 'function') {
           ack({ success: false, error: message });
         }
@@ -42,6 +51,10 @@ const registerCallSocketHandlers = (socket: Socket) => {
       ack?: (res: { success: boolean; data?: unknown; error?: string }) => void,
     ) => {
       try {
+        console.log('[Call Signaling] call:accept', {
+          callId: data.callId,
+          userId: authId,
+        });
         const result = await CallService.acceptCall(data.callId, authId);
         if (typeof ack === 'function') {
           ack({ success: true, data: result });
@@ -63,6 +76,11 @@ const registerCallSocketHandlers = (socket: Socket) => {
       ack?: (res: { success: boolean; data?: unknown; error?: string }) => void,
     ) => {
       try {
+        console.log('[Call Signaling] call:reject', {
+          callId: data.callId,
+          userId: authId,
+          reason: data.reason,
+        });
         const result = await CallService.rejectCall(
           data.callId,
           authId,
@@ -88,6 +106,11 @@ const registerCallSocketHandlers = (socket: Socket) => {
       ack?: (res: { success: boolean; data?: unknown; error?: string }) => void,
     ) => {
       try {
+        console.log('[Call Signaling] call:end', {
+          callId: data.callId,
+          userId: authId,
+          reason: data.reason,
+        });
         const result = await CallService.endCall(
           data.callId,
           authId,
@@ -112,6 +135,11 @@ const registerCallSocketHandlers = (socket: Socket) => {
       const call = await CallService.verifyCallParticipant(data.callId, authId);
       if (!call) return;
       const peerId = call.callerId === authId ? call.calleeId : call.callerId;
+      console.log('[Call Signaling] call:offer relayed', {
+        callId: data.callId,
+        from: authId,
+        to: peerId,
+      });
       emitToUser(peerId, 'call:offer', {
         callId: data.callId,
         fromUserId: authId,
@@ -126,6 +154,11 @@ const registerCallSocketHandlers = (socket: Socket) => {
       const call = await CallService.verifyCallParticipant(data.callId, authId);
       if (!call) return;
       const peerId = call.callerId === authId ? call.calleeId : call.callerId;
+      console.log('[Call Signaling] call:answer relayed', {
+        callId: data.callId,
+        from: authId,
+        to: peerId,
+      });
       emitToUser(peerId, 'call:answer', {
         callId: data.callId,
         fromUserId: authId,
